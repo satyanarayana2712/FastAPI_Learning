@@ -45,12 +45,52 @@ Welcome to the **FastAPI Learning** repository! This repository contains structu
 
 ---
 
+### **Experiment 4: Request Bodies with Pydantic**
+* **Directory:** `Experiment-4/`
+* **Focus:** Request bodies, data validation using Pydantic, nested models, and custom JSON schema examples.
+* **Key Features:**
+  * **Nested Models & Field Validation:** Created `Address` and `StudentCreate` models utilizing Pydantic's `Field` with constraints (`min_length`, `max_length`, `ge`, `le`, `pattern`, and `EmailStr`).
+  * **Interactive Docs Metadata:** Configured custom `json_schema_extra` examples to populate request templates in the Swagger UI.
+  * **Duplicate Detection & Status Codes:** Endpoint to register students with email collision checks returning `409 Conflict` and `201 Created`.
+
+---
+
+### **Experiment 5: Custom Field & Model Validators**
+* **Directory:** `Experiment-5/`
+* **Focus:** Advanced validation logic using Pydantic `@field_validator` and `@model_validator`.
+* **Key Features:**
+  * **Field Validators:**
+    * Sanitized and validated full names (letters and spaces only, capitalizing titles).
+    * Restrictive email domain filtering (only allowing specific trusted domains like `gmail.com`, `outlook.com`, `example.com`).
+    * Complex password strength checking ensuring uppercase, lowercase, digits, and special symbols.
+    * Indian mobile phone number validation with strict pattern matching (`^[6-9]\d{9}$`).
+  * **Model Validators:**
+    * `mode="after"` validators to confirm passwords match and mandatory terms & conditions acceptance is enforced.
+  * **Enums & Response Handling:** Utilization of `Enum` for strict account type choices (`student`, `professional`, `researcher`) and response filtering (`exclude={"password", "confirm_password"}`).
+
+---
+
+### **Experiment 6: Response Models and Status Codes**
+* **Directory:** `Experiment-6/`
+* **Focus:** Separating database models from public API output models, password hashing, and explicit status codes.
+* **Key Features:**
+  * **Response Models (`response_model`):**
+    * Used `UserPublic` to safely hide internal/sensitive database fields (like `hashed_password`) from API responses.
+    * Used inheritance (`UserInDB(UserPublic)`) to maintain structured internal user representations.
+  * **Security & Hashing:** Implemented SHA-256 password hashing helper for secure in-memory storage.
+  * **CRUD Operations with Status Codes:**
+    * Explicit `status_code=status.HTTP_201_CREATED` for user creation.
+    * Explicit `status_code=status.HTTP_204_NO_CONTENT` for user deletion.
+    * Robust 404 and 409 error handling (`HTTPException`).
+
+---
+
 ## 🛠️ Running the Projects
 
 To run any of the experiments:
-1. Navigate into the experiment folder:
+1. Navigate into the respective experiment folder:
    ```bash
-   cd Experiment-1  # or Experiment-2, Experiment-3
+   cd Experiment-1  # or Experiment-2, Experiment-3, Experiment-4, Experiment-5, Experiment-6
    ```
 2. Run using Uvicorn:
    ```bash

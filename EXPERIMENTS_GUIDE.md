@@ -1,7 +1,7 @@
 # FastAPI Experiments Lab Manual (Experiments 1–6)
 
-> **Current Progress**: Experiments 1–6 completed ✅  
-> **Source**: Extracted and reformatted from `experiments document.docx`  
+> **Current Progress**: Experiments 1–6 completed ✅
+> **Source**: Extracted and reformatted from `experiments document.docx`
 > **Repository**: Each experiment is in its own folder (`Experiment-1/` through `Experiment-6/`) with a `main.py` file.
 
 ---
@@ -17,6 +17,7 @@
 **Repository Location**: `Experiment-1/main.py`
 
 #### Requirements
+
 - Python 3.10 or newer
 - Code editor (VS Code recommended)
 - Terminal or Command Prompt
@@ -25,19 +26,23 @@
 #### Step-by-Step Instructions
 
 **Step 1: Verify Python**
+
 ```bash
 python --version
 # On macOS/Linux: python3 --version
 ```
+
 You should see Python 3.10 or higher.
 
 **Step 2: Create the project folder**
+
 ```bash
 mkdir fastapi-lab
 cd fastapi-lab
 ```
 
 **Step 3: Create a virtual environment**
+
 ```bash
 # Windows
 python -m venv venv
@@ -47,15 +52,18 @@ venv\Scripts\activate
 python3 -m venv venv
 source venv/bin/activate
 ```
+
 After activation, your terminal prompt should begin with `(venv)`.
 
 **Step 4: Install FastAPI and Uvicorn**
+
 ```bash
 pip install fastapi uvicorn
 pip list  # Verify installation
 ```
 
 **Step 5: Create the application** (`Experiment-1/main.py`)
+
 ```python
 from fastapi import FastAPI
 
@@ -75,6 +83,7 @@ def health_check():
 ```
 
 **What each line does**:
+
 - `FastAPI()` creates the application object
 - `title`, `description`, `version` appear in generated documentation
 - `@app.get("/")` registers a function for HTTP GET requests to the root URL
@@ -82,14 +91,17 @@ def health_check():
 - `@app.get("/health")` creates a health-check endpoint
 
 **Step 6: Run the server**
+
 ```bash
 uvicorn main:app --reload
 ```
+
 - `main` = filename `main.py`
 - `app` = FastAPI object inside that file
 - `--reload` = restarts server automatically on code changes
 
 **Step 7: Test the endpoints**
+
 - Browser: `http://127.0.0.1:8000/` → Welcome message
 - Browser: `http://127.0.0.1:8000/health` → `{"status":"ok"}`
 - Terminal: `curl http://127.0.0.1:8000/`
@@ -98,6 +110,7 @@ uvicorn main:app --reload
 Open `http://127.0.0.1:8000/docs` — Swagger UI generated automatically from type hints.
 
 #### Observation Checklist
+
 - [ ] Server started on port 8000
 - [ ] GET `/` returned HTTP 200 with welcome message
 - [ ] GET `/health` returned HTTP 200 with `{"status":"ok"}`
@@ -105,6 +118,7 @@ Open `http://127.0.0.1:8000/docs` — Swagger UI generated automatically from ty
 - [ ] Code changes triggered auto-reload
 
 #### Viva Questions
+
 1. What is the difference between FastAPI and Uvicorn?
 2. Why do we use a virtual environment?
 3. What does `@app.get("/")` do?
@@ -123,6 +137,7 @@ Open `http://127.0.0.1:8000/docs` — Swagger UI generated automatically from ty
 **Repository Location**: `Experiment-2/main.py`
 
 #### Folder Structure
+
 ```
 fastApi/
 ├── venv/
@@ -134,6 +149,7 @@ fastApi/
 ```
 
 #### Step 1: Activate virtual environment
+
 ```bash
 cd C:\path\to\fastApi
 venv\Scripts\activate
@@ -141,6 +157,7 @@ cd Experiment-2
 ```
 
 #### Step 2: Application Code (`Experiment-2/main.py`)
+
 ```python
 from fastapi import FastAPI, HTTPException, status
 
@@ -255,35 +272,42 @@ def health_check():
 #### Key Concepts Explained
 
 **Route Ordering**
+
 ```python
 # This MUST come before /tasks/{task_id}
 @app.get("/tasks/completed")
 ```
+
 If the dynamic route comes first, FastAPI tries to convert `"completed"` into an integer `task_id` and returns a 422 validation error.
 
 **Status Codes Used**
-| Code | Meaning | Used For |
-|------|---------|----------|
-| 200 | OK | Successful GET, PUT, PATCH |
-| 201 | Created | Successful POST |
-| 204 | No Content | Successful DELETE |
-| 400 | Bad Request | Missing or empty title |
-| 404 | Not Found | Task ID does not exist |
-| 422 | Unprocessable Entity | Wrong type (e.g., `/tasks/abc`) |
+
+| Code | Meaning              | Used For                          |
+| ---- | -------------------- | --------------------------------- |
+| 200  | OK                   | Successful GET, PUT, PATCH        |
+| 201  | Created              | Successful POST                   |
+| 204  | No Content           | Successful DELETE                 |
+| 400  | Bad Request          | Missing or empty title            |
+| 404  | Not Found            | Task ID does not exist            |
+| 422  | Unprocessable Entity | Wrong type (e.g., `/tasks/abc`) |
 
 **PUT vs PATCH**
+
 - **PUT** replaces the whole resource. Omitted fields reset to defaults.
 - **PATCH** changes only the fields you send. Unsent fields remain unchanged.
 
 #### Step 3: Run the server
+
 ```bash
 uvicorn main:app --reload
 # Or if port 8000 is busy:
 uvicorn main:app --reload --port 8001
 ```
+
 Open `http://127.0.0.1:8000/docs` (or 8001).
 
 #### Step 4: Test Sequence
+
 1. `GET /tasks` — returns two seed tasks
 2. `GET /tasks/1` — returns first task
 3. `GET /tasks/99` — returns 404
@@ -296,6 +320,7 @@ Open `http://127.0.0.1:8000/docs` (or 8001).
 10. `GET /tasks/completed` — returns only completed tasks
 
 #### Observation Checklist
+
 - [ ] GET `/tasks` returned both seed tasks (200)
 - [ ] POST `/tasks` created task with new ID (201)
 - [ ] PUT replaced full task, reset omitted fields
@@ -306,6 +331,7 @@ Open `http://127.0.0.1:8000/docs` (or 8001).
 - [ ] `/tasks/completed` worked due to correct route ordering
 
 #### Viva Questions
+
 1. What is the difference between PUT and PATCH?
 2. Why does `/tasks/completed` need to be declared before `/tasks/{task_id}`?
 3. What does status code 201 indicate?
@@ -325,6 +351,7 @@ Open `http://127.0.0.1:8000/docs` (or 8001).
 **Repository Location**: `Experiment-3/main.py`
 
 #### Application Code (`Experiment-3/main.py`)
+
 ```python
 from fastapi import FastAPI, HTTPException, Path, Query
 
@@ -407,38 +434,43 @@ def get_item(
 #### Key Concepts
 
 **Path Parameters** (`Path(...)`)
+
 - Part of the URL path: `/items/{item_id}`
 - Type conversion automatic (string → int)
 - Validation: `gt=0` ensures positive integers
 - Required by default (`...`)
 
 **Query Parameters** (`Query(...)`)
+
 - After `?` in URL: `/items?category=books&limit=10`
 - Optional with defaults
 - Validation: `ge=1, le=100` for bounds checking
 - Automatic 422 for invalid types
 
 **Static vs Dynamic Routing**
+
 ```python
 @app.get("/items/summary")   # Static — declared FIRST
 @app.get("/items/{item_id}") # Dynamic — declared SECOND
 ```
 
 #### Test Cases
-| Request | Expected |
-|---------|----------|
-| `GET /items` | All items (limited to 4) |
-| `GET /items?category=books` | Books only |
-| `GET /items?max_price=500` | Items ≤ ₹500 |
-| `GET /items?in_stock=true` | In-stock items |
-| `GET /items?category=electronics&limit=2` | 2 electronics items |
-| `GET /items/1` | Single item |
-| `GET /items/99` | 404 |
-| `GET /items/abc` | 422 |
-| `GET /items?limit=0` | 422 (validation) |
-| `GET /items?max_price=-1` | 422 (validation) |
+
+| Request                                     | Expected                 |
+| ------------------------------------------- | ------------------------ |
+| `GET /items`                              | All items (limited to 4) |
+| `GET /items?category=books`               | Books only               |
+| `GET /items?max_price=500`                | Items ≤ ₹500           |
+| `GET /items?in_stock=true`                | In-stock items           |
+| `GET /items?category=electronics&limit=2` | 2 electronics items      |
+| `GET /items/1`                            | Single item              |
+| `GET /items/99`                           | 404                      |
+| `GET /items/abc`                          | 422                      |
+| `GET /items?limit=0`                      | 422 (validation)         |
+| `GET /items?max_price=-1`                 | 422 (validation)         |
 
 #### Viva Questions
+
 1. What is the difference between path and query parameters?
 2. How does FastAPI convert path parameters to the declared type?
 3. What happens if you declare a dynamic route before a static one?
@@ -457,6 +489,7 @@ def get_item(
 **Repository Location**: `Experiment-4/main.py`
 
 #### Application Code (`Experiment-4/main.py`)
+
 ```python
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field
@@ -548,19 +581,20 @@ def register_student(student: StudentCreate):
 
 #### What Pydantic Validates Automatically
 
-| Field | Constraint | Error If |
-|-------|------------|----------|
-| `name` | `min_length=2, max_length=50` | < 2 or > 50 chars |
-| `email` | `EmailStr` | Malformed email |
-| `age` | `ge=16, le=60` | < 16 or > 60 |
-| `subjects` | `min_length=1, max_length=6` | Empty or > 6 items |
-| `address.city` | `min_length=2, max_length=50` | Invalid city |
-| `address.state` | `min_length=2, max_length=50` | Invalid state |
-| `address.pincode` | `pattern=r"^\d{6}$"` | Not exactly 6 digits |
+| Field               | Constraint                      | Error If             |
+| ------------------- | ------------------------------- | -------------------- |
+| `name`            | `min_length=2, max_length=50` | < 2 or > 50 chars    |
+| `email`           | `EmailStr`                    | Malformed email      |
+| `age`             | `ge=16, le=60`                | < 16 or > 60         |
+| `subjects`        | `min_length=1, max_length=6`  | Empty or > 6 items   |
+| `address.city`    | `min_length=2, max_length=50` | Invalid city         |
+| `address.state`   | `min_length=2, max_length=50` | Invalid state        |
+| `address.pincode` | `pattern=r"^\d{6}$"`          | Not exactly 6 digits |
 
 #### Key Features
 
 **Nested Models**
+
 ```python
 address: Address  # Requires nested object in request
 ```
@@ -569,12 +603,15 @@ address: Address  # Requires nested object in request
 The `model_config` with `json_schema_extra` provides example requests in `/docs`.
 
 **model_dump()**
+
 ```python
 student.model_dump()  # Converts Pydantic model → plain dict for storage
 ```
 
 #### Test Cases
+
 **Valid Request**:
+
 ```json
 {
   "name": "Ananya Rao",
@@ -588,9 +625,11 @@ student.model_dump()  # Converts Pydantic model → plain dict for storage
   }
 }
 ```
+
 Expected: 201 Created with `id` field added.
 
 **Invalid Requests** (all return 422):
+
 - Missing fields
 - Age 15 or 61
 - Invalid email format
@@ -599,6 +638,7 @@ Expected: 201 Created with `id` field added.
 - Duplicate email → 409 Conflict
 
 #### Viva Questions
+
 1. What is the difference between a Pydantic model and a Python dictionary?
 2. Why does FastAPI return 422 instead of 400 for validation errors?
 3. What does `Field(ge=16, le=60)` enforce?
@@ -619,6 +659,7 @@ Expected: 201 Created with `id` field added.
 **Repository Location**: `Experiment-5/main.py`
 
 #### Application Code (`Experiment-5/main.py`)
+
 ```python
 from enum import Enum
 from fastapi import FastAPI, HTTPException, status
@@ -733,12 +774,13 @@ def register_user(form: RegistrationForm):
 
 #### Validator Types
 
-| Validator | Decorator | Use Case |
-|-----------|-----------|----------|
+| Validator       | Decorator                          | Use Case                                      |
+| --------------- | ---------------------------------- | --------------------------------------------- |
 | Field Validator | `@field_validator("field_name")` | Single-field rules (format, domain, strength) |
-| Model Validator | `@model_validator(mode="after")` | Cross-field rules (password match, terms) |
+| Model Validator | `@model_validator(mode="after")` | Cross-field rules (password match, terms)     |
 
 **Key Points**:
+
 - `@field_validator` runs after basic type/length checks
 - `@model_validator(mode="after")` runs after all fields validated — `self` gives access to all fields
 - Raising `ValueError` → automatic 422 response with your message
@@ -746,17 +788,18 @@ def register_user(form: RegistrationForm):
 
 #### Validation Rules Summary
 
-| Field | Rules |
-|-------|-------|
-| `full_name` | Letters + spaces only, min 2 words, auto-title-cased |
-| `email` | Valid format + domain in {gmail.com, outlook.com, example.com} |
-| `phone` | Regex `^[6-9]\d{9}$` — 10 digits, starts 6-9 |
-| `password` | 8-64 chars, requires upper + lower + digit + symbol |
-| `confirm_password` | Must match `password` (model validator) |
-| `accepted_terms` | Must be `true` (model validator) |
-| `account_type` | Enum: student/professional/researcher |
+| Field                | Rules                                                          |
+| -------------------- | -------------------------------------------------------------- |
+| `full_name`        | Letters + spaces only, min 2 words, auto-title-cased           |
+| `email`            | Valid format + domain in {gmail.com, outlook.com, example.com} |
+| `phone`            | Regex `^[6-9]\d{9}$` — 10 digits, starts 6-9                |
+| `password`         | 8-64 chars, requires upper + lower + digit + symbol            |
+| `confirm_password` | Must match `password` (model validator)                      |
+| `accepted_terms`   | Must be `true` (model validator)                             |
+| `account_type`     | Enum: student/professional/researcher                          |
 
 #### Viva Questions
+
 1. What is the difference between `field_validator` and `model_validator`?
 2. Why is `mode="after"` used in the password-match validator?
 3. Why must the model validator return `self`?
@@ -777,6 +820,7 @@ def register_user(form: RegistrationForm):
 **Repository Location**: `Experiment-6/main.py`
 
 #### Application Code (`Experiment-6/main.py`)
+
 ```python
 import hashlib
 from fastapi import FastAPI, HTTPException, Response, status
@@ -866,32 +910,34 @@ def delete_user(user_id: int):
 
 #### Three-Model Pattern
 
-| Model | Purpose | Contains |
-|-------|---------|----------|
-| `UserCreate` | Request input | name, email, **password**, age |
-| `UserPublic` | Response output | id, name, email, age |
-| `UserInDB` | Internal storage | All public fields + **hashed_password** |
+| Model          | Purpose          | Contains                                      |
+| -------------- | ---------------- | --------------------------------------------- |
+| `UserCreate` | Request input    | name, email, **password**, age          |
+| `UserPublic` | Response output  | id, name, email, age                          |
+| `UserInDB`   | Internal storage | All public fields + **hashed_password** |
 
 **Why separate?**
+
 - Public contract ≠ internal representation
 - `response_model=UserPublic` filters automatically — even if you return `UserInDB`, only public fields are serialized
 - Safer than manual field deletion
 
 #### Status Codes Used
 
-| Code | Meaning | Endpoint |
-|------|---------|----------|
-| 200 | OK | GET `/users`, GET `/users/{id}` |
-| 201 | Created | POST `/users` |
-| 204 | No Content | DELETE `/users/{id}` |
-| 404 | Not Found | GET/DELETE missing user |
-| 409 | Conflict | Duplicate email on POST |
-| 422 | Unprocessable Entity | Invalid request body |
+| Code | Meaning              | Endpoint                            |
+| ---- | -------------------- | ----------------------------------- |
+| 200  | OK                   | GET `/users`, GET `/users/{id}` |
+| 201  | Created              | POST `/users`                     |
+| 204  | No Content           | DELETE `/users/{id}`              |
+| 404  | Not Found            | GET/DELETE missing user             |
+| 409  | Conflict             | Duplicate email on POST             |
+| 422  | Unprocessable Entity | Invalid request body                |
 
 **Why `Response` for 204?**
 A 204 response must have **no body**. Returning `None` can still produce empty JSON. `Response(status_code=204)` guarantees truly empty response.
 
 #### Test Cases
+
 ```bash
 # Create user
 curl -X POST http://127.0.0.1:8005/users \
@@ -921,6 +967,7 @@ curl -X POST ... -d '{"age":15}'
 ```
 
 #### Observation Checklist
+
 - [ ] POST `/users` returned 201 with no password field
 - [ ] GET `/users` returned public objects only
 - [ ] GET `/users/1` returned correct user
@@ -932,6 +979,7 @@ curl -X POST ... -d '{"age":15}'
 - [ ] `/docs` showed `UserPublic` as response schema
 
 #### Viva Questions
+
 1. What is the difference between `UserCreate`, `UserPublic`, and `UserInDB`?
 2. How does `response_model` prevent a password from leaking?
 3. Why is returning `UserInDB` from the function still safe?
@@ -940,6 +988,336 @@ curl -X POST ... -d '{"age":15}'
 6. What is the difference between 404 and 409?
 7. Why is hashing with SHA-256 only a demonstration and not production-ready?
 8. How does `/docs` know the response schema?
+
+---
+
+### Experiment 7: Exception Handling and Global Error Handlers
+
+**Aim**: Replace scattered `HTTPException` calls with custom application exceptions and global exception handlers, so every error — validation failure, missing record, duplicate email, or unexpected crash — returns the same JSON structure.
+
+**Concepts**: Custom exception classes, `@app.exception_handler()` for global handling, `RequestValidationError`, unhandled exceptions, consistent error response schema, logging without leaking internals, documenting error responses in `/docs`.
+
+**Repository Location**: `Experiment-7/main.py`
+
+#### Application Code (`Experiment-7/main.py`)
+
+```python
+import hashlib
+import logging
+
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, EmailStr, Field
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+logger = logging.getLogger("user-api")
+
+app = FastAPI(
+    title="User Directory API",
+    description="Experiment 7: Custom exceptions and global handlers",
+    version="1.0.0",
+)
+
+# ---------- Error response models ----------
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    details: list | dict | None = None
+
+
+class ErrorResponse(BaseModel):
+    success: bool = False
+    error: ErrorDetail
+
+
+# ---------- Domain exceptions ----------
+
+
+class AppError(Exception):
+    def __init__(
+        self,
+        message: str,
+        code: str = "APP_ERROR",
+        status_code: int = status.HTTP_400_BAD_REQUEST,
+        details: list | dict | None = None,
+    ):
+        self.message = message
+        self.code = code
+        self.status_code = status_code
+        self.details = details
+        super().__init__(message)
+
+
+class NotFoundError(AppError):
+    def __init__(self, message: str, code: str = "NOT_FOUND", details=None):
+        super().__init__(
+            message=message,
+            code=code,
+            status_code=status.HTTP_404_NOT_FOUND,
+            details=details,
+        )
+
+
+class ConflictError(AppError):
+    def __init__(self, message: str, code: str = "CONFLICT", details=None):
+        super().__init__(
+            message=message,
+            code=code,
+            status_code=status.HTTP_409_CONFLICT,
+            details=details,
+        )
+
+
+# ---------- Global handlers ----------
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError):
+    logger.warning(
+        "Application error | path=%s | code=%s | message=%s",
+        request.url.path,
+        exc.code,
+        exc.message,
+    )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "error": {
+                "code": exc.code,
+                "message": exc.message,
+                "details": exc.details,
+            },
+        },
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    logger.info(
+        "Validation error | path=%s | errors=%s",
+        request.url.path,
+        exc.errors(),
+    )
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content={
+            "success": False,
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request validation failed",
+                "details": exc.errors(),
+            },
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception):
+    logger.exception(
+        "Unhandled error | path=%s",
+        request.url.path,
+    )
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "success": False,
+            "error": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "message": "Something went wrong. Please try again later.",
+                "details": None,
+            },
+        },
+    )
+
+
+# ---------- Models ----------
+
+
+class UserCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=50)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=64)
+    age: int = Field(ge=16, le=100)
+
+
+class UserPublic(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    age: int
+
+
+class UserInDB(UserPublic):
+    hashed_password: str
+
+
+users: list[UserInDB] = []
+
+
+def hash_password(password: str) -> str:
+    # Demonstration only. Use bcrypt or Argon2 in production.
+    return hashlib.sha256(password.encode()).hexdigest()
+
+
+# ---------- Routes ----------
+
+
+@app.get("/")
+def root():
+    return {"message": "User Directory API is running"}
+
+
+@app.post(
+    "/users",
+    response_model=UserPublic,
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        409: {"model": ErrorResponse, "description": "Duplicate email"},
+        422: {"model": ErrorResponse, "description": "Validation failed"},
+    },
+)
+def create_user(user: UserCreate):
+    for existing in users:
+        if existing.email.lower() == str(user.email).lower():
+            raise ConflictError(
+                message="A user with this email already exists",
+                code="EMAIL_ALREADY_EXISTS",
+            )
+
+    record = UserInDB(
+        id=len(users) + 1,
+        name=user.name.strip().title(),
+        email=str(user.email).lower(),
+        age=user.age,
+        hashed_password=hash_password(user.password),
+    )
+    users.append(record)
+    return record
+
+
+@app.get("/users", response_model=list[UserPublic])
+def list_users():
+    return users
+
+
+@app.get(
+    "/users/{user_id}",
+    response_model=UserPublic,
+    responses={
+        404: {"model": ErrorResponse, "description": "User not found"},
+    },
+)
+def get_user(user_id: int):
+    for user in users:
+        if user.id == user_id:
+            return user
+
+    raise NotFoundError(
+        message=f"User with id {user_id} not found",
+        code="USER_NOT_FOUND",
+    )
+
+
+@app.delete(
+    "/users/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        404: {"model": ErrorResponse, "description": "User not found"},
+    },
+)
+def delete_user(user_id: int):
+    for index, user in enumerate(users):
+        if user.id == user_id:
+            users.pop(index)
+            return
+
+    raise NotFoundError(
+        message=f"User with id {user_id} not found",
+        code="USER_NOT_FOUND",
+    )
+
+
+@app.get("/debug/crash")
+def debug_crash():
+    raise RuntimeError("Intentional crash for testing the 500 handler")
+```
+
+#### Error Hierarchy
+
+```
+Exception
+└── AppError
+    ├── NotFoundError
+    └── ConflictError
+```
+
+`AppError` holds shared fields: message, error code, HTTP status, and optional details.
+Subclasses (`NotFoundError`, `ConflictError`) set the status code automatically.
+
+#### How the Handlers Work
+
+| Handler | Catches | Returns |
+|---------|---------|---------|
+| `app_error_handler` | `AppError` + subclasses | Standard envelope with code, message, details |
+| `validation_error_handler` | `RequestValidationError` | Wrapped 422 in same envelope |
+| `unhandled_error_handler` | `Exception` (catch-all) | Generic 500, logs full traceback |
+
+**Why this hierarchy?**  
+One handler for the parent class (`AppError`) catches all subclasses. Routes simply raise meaningful exceptions:
+
+```python
+raise NotFoundError(message=f"User with id {user_id} not found", code="USER_NOT_FOUND")
+raise ConflictError(message="A user with this email already exists", code="EMAIL_ALREADY_EXISTS")
+```
+
+#### Consistent Error Envelope
+
+Every error now has the same structure:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "MACHINE_READABLE_CODE",
+    "message": "Human-readable explanation",
+    "details": null
+  }
+}
+```
+
+- `success` tells the client whether the request succeeded
+- `code` is stable and safe for frontend logic
+- `message` is for humans
+- `details` holds validation errors or extra context
+
+#### Test Cases
+
+| Request | Expected |
+|---------|----------|
+| `POST /users` (valid) | 201 Created |
+| `GET /users/99` | 404 with `USER_NOT_FOUND` |
+| `POST /users` (duplicate email) | 409 with `EMAIL_ALREADY_EXISTS` |
+| `POST /users` (invalid fields) | 422 with `VALIDATION_ERROR` + field details |
+| `GET /debug/crash` | 500 with `INTERNAL_SERVER_ERROR`, generic message |
+| `DELETE /users/99` | 404 with `USER_NOT_FOUND` |
+
+#### Viva Questions
+
+1. Why is a custom exception hierarchy better than repeating `HTTPException` everywhere?
+2. How does one handler catch `NotFoundError` and `ConflictError` together?
+3. What is the difference between `HTTPException` and a custom `AppError`?
+4. Why should the 500 handler hide the original exception message?
+5. What does `logger.exception()` record that `logger.error()` does not?
+6. Why normalize FastAPI's default 422 response?
+7. What is the purpose of a stable machine-readable error code?
+8. Why should error responses not include stack traces?
 
 ---
 
@@ -961,6 +1339,7 @@ uvicorn main:app --reload
 ```
 
 **Port Conflicts**: If port 8000 is busy, use:
+
 ```bash
 uvicorn main:app --reload --port 8001
 # Then use http://127.0.0.1:8001/docs
@@ -988,15 +1367,18 @@ FastApi/
 │   └── main.py
 ├── Experiment-6/
 │   └── main.py
+├── Experiment-7/
+│   └── main.py
 └── venv/                   ← Ignored by .gitignore
 ```
 
 ---
 
-## 🎯 Next Steps (Experiments 7–20)
+## 🎯 Next Steps (Experiments 8–20)
 
 The original lab manual continues with:
-- **Unit II**: Exception Handling, Dependency Injection, Async Endpoints
+
+- **Unit II**: Dependency Injection, Async Endpoints (Experiment 7 ✅ done)
 - **Unit III**: Database CRUD, File Upload, Background Tasks
 - **Unit IV**: Streaming, Middleware/CORS, JWT Auth, Testing, Docker
 - **Unit V**: LLM Chat Endpoint, RAG & Agent Tool Endpoints
@@ -1005,4 +1387,4 @@ These are documented in the source `experiments document.docx` but not yet imple
 
 ---
 
-*Generated from lab manual • Experiments 1–6 implemented and tested*
+*Generated from lab manual • Experiments 1–7 implemented and tested*

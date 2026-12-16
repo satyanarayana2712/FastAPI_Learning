@@ -85,12 +85,44 @@ Welcome to the **FastAPI Learning** repository! This repository contains structu
 
 ---
 
+### **Experiment 7: Custom Exceptions and Global Error Handlers**
+* **Directory:** `Experiment-7/`
+* **Focus:** Replacing scattered `HTTPException` calls with a custom exception hierarchy and global exception handlers for consistent error responses.
+* **Key Features:**
+  * **Custom Exception Hierarchy:**
+    * `AppError` (base) with `message`, `code`, `status_code`, `details`.
+    * `NotFoundError` → 404 Not Found.
+    * `ConflictError` → 409 Conflict.
+  * **Global Exception Handlers (`@app.exception_handler`):**
+    * `app_error_handler` catches `AppError` + subclasses → consistent envelope.
+    * `validation_error_handler` catches `RequestValidationError` → wraps 422 in same envelope.
+    * `unhandled_error_handler` catches `Exception` → logs traceback, returns generic 500.
+  * **Consistent Error Envelope:** Every error returns `{success: false, error: {code, message, details}}`.
+  * **Documented Error Responses:** `responses={...}` in route decorators for Swagger UI.
+  * **Debug Endpoint:** `/debug/crash` to intentionally trigger 500 for testing.
+
+---
+
+### **Experiment 8: Dependency Injection with `Depends()`**
+* **Directory:** `Experiment-8/`
+* **Focus:** Reusable dependency injection for database sessions, pagination, and filter logic — enabling clean separation of concerns and testable route handlers.
+* **Key Features:**
+  * **Yield-Based Dependency (`get_db`):** Generator function with setup (open connection) before `yield` and teardown (close connection) in `finally` block — guaranteed cleanup even on exceptions.
+  * **Query Parameter Dependencies:** `pagination()` and `filters()` extract, validate, and compute `PaginationParams` / `FilterParams` objects reusable across routes.
+  * **Sub-Dependencies (Dependency Chains):** `get_current_user_id` depends on `get_db` → FastAPI resolves the full graph automatically; per-request singleton ensures shared DB session.
+  * **Class-Based Dependencies:** `PaginationClass` with `__call__` as alternative pattern.
+  * **Dependency Overrides:** `app.dependency_overrides[dep] = mock` for testing without real external services.
+  * **Annotated Types:** `Annotated[Type, Depends(...)]` for cleaner signatures and IDE support.
+  * **Paginated Response Model:** `PaginatedResponse` with `items`, `total`, `page`, `size`, `pages`.
+
+---
+
 ## 🛠️ Running the Projects
 
 To run any of the experiments:
 1. Navigate into the respective experiment folder:
    ```bash
-   cd Experiment-1  # or Experiment-2, Experiment-3, Experiment-4, Experiment-5, Experiment-6
+   cd Experiment-1  # or Experiment-2, Experiment-3, Experiment-4, Experiment-5, Experiment-6, Experiment-7, Experiment-8
    ```
 2. Run using Uvicorn:
    ```bash

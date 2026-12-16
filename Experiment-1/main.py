@@ -1,8 +1,15 @@
 from fastapi import FastAPI
-app = FastAPI(title="My First FastApi App",description="A minimal API for the FastApi Lab",version="1.0.0")
+
+app = FastAPI(
+    title="Minimal FastAPI App",
+    description="Experiment 1: A minimal API for the FastAPI Lab",
+    version="1.0.0",
+)
+
 @app.get("/")
 def read_root():
-    return{"message":"welcome to FastApi"}
+    return {"message": "Welcome to FastAPI"}
+
 @app.get("/health")
 def health_check():
-    return {"status":"ok"}
+    return {"status": "ok"}

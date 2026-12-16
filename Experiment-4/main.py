@@ -1,45 +1,51 @@
-from fastapi import FastAPI,HTTPException,status
-from pydantic import BaseModel,EmailStr,Field
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, EmailStr, Field
 
-app=FastAPI(title="Student Registration API",description="Experimrnt 4 :Request bodies with pydantic",version="1.0.0")
+app = FastAPI(
+    title="Student Registration API",
+    description="Experiment 4: Request bodies with Pydantic",
+    version="1.0.0",
+)
 
-students=[]
+students = []
 
 class Address(BaseModel):
-    city:str=Field( min_length=2,
+    city: str = Field(
+        min_length=2,
         max_length=50,
         description="City of residence",
-        )
-    state:str = Field(
-         min_length=2,
+    )
+    state: str = Field(
+        min_length=2,
         max_length=50,
         description="State of residence",
     )
-    pincode:str=Field(
-         pattern=r"^\d{6}$",
+    pincode: str = Field(
+        pattern=r"^\d{6}$",
         description="Six-digit Indian PIN code",
     )
 
 class StudentCreate(BaseModel):
-    name:str=Field(
-                    min_length=2,
-                   max_length=50,
-                   description="Full name Of the Student",
-                   )
-    email:EmailStr=Field(
-        description="Valid Email Address"
-    )   
-    age:int=Field(
+    name: str = Field(
+        min_length=2,
+        max_length=50,
+        description="Full name of the student",
+    )
+    email: EmailStr = Field(
+        description="Valid email address"
+    )
+    age: int = Field(
         ge=16,
         le=60,
-        description="Age Must be between 16 and 60",
-    ) 
-    subjects:list[str]=Field(
+        description="Age must be between 16 and 60",
+    )
+    subjects: list[str] = Field(
         min_length=1,
         max_length=6,
-        description="Between one and 6 subjects"
+        description="Between 1 and 6 subjects",
     )
-    address:Address
+    address: Address
+
     model_config = {
         "json_schema_extra": {
             "example": {
@@ -58,26 +64,23 @@ class StudentCreate(BaseModel):
 
 @app.get("/")
 def root():
-    return {"Message":"Student Registration API is Running"}
+    return {"message": "Student Registration API is running"}
 
 @app.get("/students")
 def list_students():
     return students
 
-@app.post("/students",status_code=status.HTTP_201_CREATED)
-def register_student(student:StudentCreate):
+@app.post("/students", status_code=status.HTTP_201_CREATED)
+def register_student(student: StudentCreate):
     for existing in students:
-        if existing["email"].lower()==student.email.lower():
+        if existing["email"].lower() == student.email.lower():
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="A student with this Email already Exists",
+                detail="A student with this email already exists",
             )
     new_student = {
         "id": len(students) + 1,
         **student.model_dump(),
-    } 
+    }
     students.append(new_student)
-    return new_student  
-
-
- 
+    return new_student

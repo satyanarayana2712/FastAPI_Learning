@@ -1,13 +1,12 @@
 import hashlib
-from fastapi import FastAPI, HTTPException, status , Response
-from pydantic import BaseModel,EmailStr,Field
+from fastapi import FastAPI, HTTPException, Response, status
+from pydantic import BaseModel, EmailStr, Field
 
 app = FastAPI(
     title="User Directory API",
     description="Experiment 6: Response models and status codes",
     version="1.0.0",
 )
-
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=2, max_length=50)
@@ -23,7 +22,6 @@ class UserPublic(BaseModel):
 
 class UserInDB(UserPublic):
     hashed_password: str
-
 
 users: list[UserInDB] = []
 
@@ -73,6 +71,7 @@ def get_user(user_id: int):
         status_code=status.HTTP_404_NOT_FOUND,
         detail=f"User with id {user_id} not found",
     )
+
 @app.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int):
     for index, user in enumerate(users):
